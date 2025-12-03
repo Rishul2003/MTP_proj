@@ -1,0 +1,136 @@
+# RLHLF Prompt Templates
+# Based on the paper's description of MLLM feedback mechanism
+
+## Quality Assessment Prompt
+```
+You are an expert in semantic communication and image quality assessment.
+
+Given an image and its semantic representation, evaluate:
+1. How well does the semantic representation capture the essential content?
+2. What important details are missing?
+3. What is the overall quality score (0-100)?
+
+Focus on:
+- Key objects and their relationships
+- Important visual features (colors, textures, shapes)
+- Spatial layout and composition
+- Semantic completeness vs compression efficiency trade-off
+
+Provide your assessment in JSON format:
+{
+    "quality_score": <0-100>,
+    "missing_elements": ["element1", "element2", ...],
+    "suggestions": "brief suggestions for improvement",
+    "confidence": <0.0-1.0>
+}
+```
+
+## Modification Suggestion Prompt
+```
+Based on the image and current semantic representation, suggest specific modifications
+to improve semantic fidelity while maintaining compression efficiency.
+
+Current semantic representation captures:
+- [Auto-filled: detected objects/features]
+
+Suggest modifications focusing on:
+1. Most important missing elements
+2. Refinements to existing representations
+3. Priority ranking of improvements
+
+Provide suggestions as structured feedback:
+{
+    "priority_1": "description of most important improvement",
+    "priority_2": "description of second improvement",
+    "priority_3": "description of third improvement",
+    "estimated_quality_gain": <0.0-1.0>
+}
+```
+
+## Iterative Refinement Prompt (RLHLF Loop)
+```
+You are part of an iterative semantic optimization loop.
+
+Iteration {t}:
+- Previous semantic state: [description]
+- Modifications applied: [description]
+- Current reconstruction quality: {quality_score}
+
+Your task:
+1. Assess whether the modifications improved quality
+2. Suggest next refinement step
+3. Decide if current state is acceptable or needs more iteration
+
+Response format:
+{
+    "improvement_assessment": "better/worse/no_change",
+    "reward_signal": <-1.0 to 1.0>,
+    "continue_iteration": true/false,
+    "next_suggestion": "description of next step"
+}
+```
+
+## Opinion Feedback Format (Paper Section 3.2)
+```
+Semantic Opinion Feedback Template:
+
+Image Description: {image_caption}
+Semantic Representation Quality: {quality_percentage}%
+
+Opinion:
+- Strengths: {what_is_captured_well}
+- Weaknesses: {what_is_missing_or_poor}
+- Priority Improvements: {ranked_list_of_improvements}
+
+Modification Advice:
+- Focus on: {specific_semantic_elements}
+- Expected quality gain: {estimated_improvement}
+- Compression impact: {minimal/moderate/significant}
+```
+
+## Human-Like Feedback Examples
+```
+Example 1 (High Quality):
+"The semantic representation captures the main subject (person) and background
+well. Colors and overall composition are preserved. Minor details in texture
+could be refined, but the current representation achieves good balance between
+quality and compression. Reward: +0.8"
+
+Example 2 (Medium Quality):
+"The representation identifies key objects but loses important spatial
+relationships. The car is detected but its position relative to the building
+is ambiguous. Suggest: enhance spatial encoding. Reward: +0.3"
+
+Example 3 (Low Quality):
+"Critical semantic elements are missing. The image contains three people but
+only one is represented. Color information is severely degraded. Suggest:
+increase semantic capacity or improve feature extraction. Reward: -0.5"
+```
+
+## Reward Computation Guidelines
+```
+Reward Function Components (from paper):
+
+r_t = w1 * quality_score + w2 * alignment_score + w3 * efficiency_bonus
+
+Where:
+- quality_score: Overall perceptual quality (0-1)
+  * LPIPS < 0.2: score = 1.0
+  * LPIPS 0.2-0.4: score = 0.7
+  * LPIPS 0.4-0.6: score = 0.4
+  * LPIPS > 0.6: score = 0.1
+
+- alignment_score: How well modification follows suggestion (0-1)
+  * Cosine similarity between suggested_edit and actual_change
+
+- efficiency_bonus: Compression ratio bonus (0-1)
+  * CR < 5%: bonus = 1.0
+  * CR 5-10%: bonus = 0.7
+  * CR 10-20%: bonus = 0.4
+  * CR > 20%: bonus = 0.1
+
+Weights (paper defaults):
+- w1 = 2.0 (semantic quality is primary)
+- w2 = 0.5 (alignment with suggestions)
+- w3 = 0.5 (compression efficiency)
+```

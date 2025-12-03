@@ -1,0 +1,70 @@
+# .gitignore for Semantic Communication project
+# Ignore Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.env.*
+
+# Editor & IDE settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+run.log
+
+# PyTorch/Model weights and checkpoints
+*.pt
+checkpoints/
+runs/
+
+# Dataset and caches (do NOT commit large datasets)
+data/
+dataset/
+train2017/
+val2017/
+annotations/
+.detection-datasets/
+.cache/
+hf_cache/
+huggingface/
+
+# Evaluation outputs and images
+*.csv
+*.png
+*.jpg
+/eval/
+
+# Test / coverage
+.pytest_cache/
+coverage/
+htmlcov/
+
+# Archives
+*.zip
+*.tar.gz
+
+# Misc
+*.so
+*.dylib
+
+# If you want to keep certain run outputs tracked, remove or adjust `runs/` and `checkpoints/` entries.

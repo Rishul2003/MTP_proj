@@ -1,0 +1,30 @@
+# Core dependencies
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+pillow>=9.5.0
+
+# Hugging Face ecosystem
+transformers>=4.30.0
+datasets>=2.12.0
+accelerate>=0.20.0
+
+# Metrics and evaluation
+lpips>=0.1.4
+scikit-image>=0.21.0
+torchmetrics>=0.11.0
+
+# Utilities
+pyyaml>=6.0
+tqdm>=4.65.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+pandas>=2.0.0
+
+# Optional but recommended
+wandb>=0.15.0  # For experiment tracking (optional)
+jupyter>=1.0.0
+notebook>=6.5.0
+
+# Development
+pytest>=7.3.0
